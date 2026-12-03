@@ -1,5 +1,5 @@
 <a class="f3-back" routerLink="/operador/reportes">← Bandeja</a>
-@if (cargando() && !reporte()) { <p role="status">Cargando reporte…</p> }
+@if (cargando() && !reporte()) { <p class="f3-cargando" role="status">Cargando reporte…</p> }
 @else if (error()) { <p role="alert">{{ error() }}</p><button class="f3-secondary" type="button" (click)="cargar()">Volver a intentar</button> }
 @else if (reporte(); as r) {
   <div class="f3-heading">

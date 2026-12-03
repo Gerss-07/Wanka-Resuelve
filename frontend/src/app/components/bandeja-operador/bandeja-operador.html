@@ -48,13 +48,13 @@
     </div>
   </div>
   <div class="f3-actions">
-    <button class="f3-button" type="submit" [disabled]="formulario().invalid() || cargando()">Filtrar</button>
-    <button class="f3-secondary" type="button" (click)="limpiar()" [disabled]="cargando()">Limpiar</button>
+    <button class="f3-button" type="submit" [disabled]="formulario().invalid() || cargando()"><svg lucideSearch aria-hidden="true" [size]="16"></svg> Filtrar</button>
+    <button class="f3-secondary" type="button" (click)="limpiar()" [disabled]="cargando()"><svg lucideRotateCcw aria-hidden="true" [size]="16"></svg> Limpiar</button>
   </div>
 </form>
 
 @if (cargando()) {
-  <div class="f3-panel"><p role="status">Cargando reportes…</p></div>
+  <div class="f3-panel"><p class="f3-cargando" role="status">Cargando reportes…</p></div>
 } @else if (error()) {
   <section class="f3-panel">
     <h2>No pudimos cargar la bandeja</h2><p role="alert">{{ error() }}</p>
@@ -69,7 +69,11 @@
       </div>
     </div>
     @if (!reportes().length) {
-      <p>No hay reportes que coincidan con los filtros.</p>
+      <div class="f3-vacio">
+        <svg lucideSearch aria-hidden="true" [size]="40"></svg>
+        <p>No hay reportes con estos filtros.</p>
+        <button class="f3-secondary" type="button" (click)="limpiar()"><svg lucideRotateCcw aria-hidden="true" [size]="16"></svg> Limpiar filtros</button>
+      </div>
     } @else {
       <div class="f3-table-wrap">
         <table aria-labelledby="titulo-bandeja">
@@ -84,7 +88,7 @@
                 <td><span class="f3-mobile-label" aria-hidden="true">Estado</span><app-estado-badge [estado]="r.estado" /></td>
                 <td><span class="f3-mobile-label" aria-hidden="true">Prioridad</span>{{ r.prioridad ?? '—' }}</td>
                 <td><span class="f3-mobile-label" aria-hidden="true">Fecha</span>{{ r.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</td>
-                <td><div class="f3-actions"><a [routerLink]="['/operador/reportes', r.id]" [attr.aria-label]="'Revisar ' + r.codigo">Revisar</a></div></td>
+                <td><div class="f3-actions"><a [routerLink]="['/operador/reportes', r.id]" [attr.aria-label]="'Revisar ' + r.codigo"><svg lucideArrowRight aria-hidden="true" [size]="16"></svg> Revisar</a></div></td>
               </tr>
             }
           </tbody>

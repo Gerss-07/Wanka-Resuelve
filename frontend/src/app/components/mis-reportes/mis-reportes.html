@@ -8,7 +8,7 @@
 </header>
 
 @if (cargando()) {
-  <div class="f3-panel"><p role="status">Cargando reportes…</p></div>
+  <div class="f3-panel"><p class="f3-cargando" role="status">Cargando reportes…</p></div>
 } @else if (error()) {
   <section class="f3-panel">
     <h2>No pudimos cargar tus reportes</h2><p role="alert">{{ error() }}</p>
@@ -24,7 +24,11 @@
       </div>
     </div>
     @if (!visibles().length) {
-      <p>Aún no tienes reportes. Registra una incidencia para empezar su seguimiento.</p>
+      <div class="f3-vacio">
+        <svg lucideFilePlus aria-hidden="true" [size]="40"></svg>
+        <p>Aún no tienes reportes. Registra una incidencia para empezar su seguimiento.</p>
+        <a class="f3-button" routerLink="/ciudadano/reportes/nuevo"><svg lucidePlus aria-hidden="true" [size]="18"></svg> Nuevo reporte</a>
+      </div>
     } @else {
       <div class="f3-table-wrap">
         <table aria-labelledby="titulo-listado">
@@ -39,7 +43,7 @@
                 <td><span class="f3-mobile-label" aria-hidden="true">Fecha</span>{{ r.fechaCreacion | date:'dd/MM/yyyy' }}</td>
                 <td>
                   <div class="f3-actions">
-                    <a [routerLink]="['/ciudadano/reportes', r.id]" [attr.aria-label]="'Ver detalle de ' + r.codigo">Ver detalle</a>
+                    <a [routerLink]="['/ciudadano/reportes', r.id]" [attr.aria-label]="'Ver detalle de ' + r.codigo"><svg lucideEye aria-hidden="true" [size]="16"></svg> Ver detalle</a>
                     @if (r.estado === 'RECIBIDO') {
                       <a [routerLink]="['/ciudadano/reportes', r.id, 'editar']" [attr.aria-label]="'Editar reporte ' + r.codigo">Editar</a>
                       <button type="button" class="f3-link-danger" [attr.aria-label]="'Eliminar reporte ' + r.codigo"

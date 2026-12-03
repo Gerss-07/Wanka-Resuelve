@@ -24,3 +24,10 @@ a { color: inherit; }
 @media (min-width: 1200px) { .container { max-width: 1320px; } }
 section[id], footer [id] { scroll-margin-top: 100px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Paleta por estado: la usan estado-badge, los tableros y las barras. */
+.estado-recibido    { --estado: #235ac8; --estado-fondo: #eaf1ff; --estado-texto: #1749a3; }
+.estado-asignado    { --estado: #6a4fc4; --estado-fondo: #f0ecfb; --estado-texto: #4b3596; }
+.estado-en-atencion { --estado: #c77a12; --estado-fondo: #fdf3e3; --estado-texto: #8a530a; }
+.estado-cerrado     { --estado: #1f8a5b; --estado-fondo: #e3f5ec; --estado-texto: #195a42; }
+.estado-rechazado   { --estado: #b23b3b; --estado-fondo: #fbeaea; --estado-texto: #8d2d2d; }

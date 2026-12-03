@@ -122,3 +122,11 @@ app-layout .barras { display: grid; gap: .55rem; margin: 0; padding: 0; list-sty
 app-layout .barras li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .6rem; font-size: .82rem; }
 app-layout .barras .pista { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: #eef3f9; overflow: hidden; }
 app-layout .barras .relleno { display: block; height: 100%; border-radius: 5px; background: var(--panel-blue); }
+/* Carga y estados vacíos */
+app-layout .f3-cargando { display: flex; align-items: center; gap: .7rem; margin: 0; color: var(--panel-muted); font-weight: 750; }
+app-layout .f3-cargando::before { content: ''; width: 1.2rem; height: 1.2rem; border: 3px solid #d6e3f5; border-top-color: var(--panel-blue); border-radius: 50%; animation: f3-girar .8s linear infinite; }
+@keyframes f3-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { app-layout .f3-cargando::before { animation-duration: 2.4s; } }
+app-layout .f3-vacio { display: grid; justify-items: center; gap: .6rem; padding: clamp(1.2rem, 4vw, 2.4rem) 1rem; text-align: center; color: var(--panel-muted); }
+app-layout .f3-vacio svg { color: #9fb3cf; }
+app-layout .f3-vacio p { margin: 0; max-width: 36rem; }

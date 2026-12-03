@@ -1,5 +1,5 @@
 <a class="f3-back" routerLink="/ciudadano/reportes">← Mis reportes</a>
-@if (id && cargando() && !catalogosListos() && !errorCatalogos()) { <p role="status">Cargando datos…</p> }
+@if (id && cargando() && !catalogosListos() && !errorCatalogos()) { <p class="f3-cargando" role="status">Cargando datos…</p> }
 @else if (error()) { <p role="alert">{{ error() }}</p><button class="f3-secondary" (click)="cargar()">Volver a intentar</button> }
 @else if (creado(); as r) {
   <div class="f3-panel"><p class="f3-eyebrow">REGISTRO COMPLETADO</p><h1 #titulo tabindex="-1">Tu reporte fue registrado</h1><p>El código asignado es <strong>{{ r.codigo }}</strong>.</p><a class="f3-button" [routerLink]="['/ciudadano/reportes',r.id]">Consultar reporte</a></div>
@@ -38,7 +38,7 @@
         </div>
       </div>
       @if (cargando()) {
-        <p role="status">Cargando categorías y distritos…</p>
+        <p class="f3-cargando" role="status">Cargando categorías y distritos…</p>
       } @else if (errorCatalogos()) {
         <div class="f3-inline-error">
           <p role="alert">{{ errorCatalogos() }} Puedes completar los demás campos mientras tanto.</p>

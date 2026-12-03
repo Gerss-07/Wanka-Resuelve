@@ -9,6 +9,7 @@ import { CatalogoService } from '../../services/catalogo.service';
 import { OperadorService } from '../../services/operador.service';
 import { EstadoBadge } from '../estado-badge/estado-badge';
 import { DashboardOperador } from '../dashboard-operador/dashboard-operador';
+import { LucideArrowRight, LucideRotateCcw, LucideSearch } from '@lucide/angular';
 
 export const MENSAJE_FECHAS = 'La fecha final no puede ser anterior a la inicial';
 const ESTADOS: { valor: Estado; nombre: string }[] = [
@@ -21,7 +22,7 @@ const SIN_FILTROS: ModeloFiltros = { estado: '', id_categoria: '', id_distrito: 
 
 @Component({
   selector: 'app-bandeja-operador',
-  imports: [DatePipe, FormField, RouterLink, EstadoBadge, DashboardOperador],
+  imports: [DatePipe, FormField, RouterLink, EstadoBadge, DashboardOperador, LucideArrowRight, LucideRotateCcw, LucideSearch],
   templateUrl: './bandeja-operador.html',
 })
 export class BandejaOperador {
