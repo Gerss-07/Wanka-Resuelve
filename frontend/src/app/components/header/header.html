@@ -10,6 +10,7 @@
       <a href="/#galeria" [class.current]="seccionActiva === 'galeria'" [attr.aria-current]="seccionActiva === 'galeria' ? 'location' : null" (click)="navegar($event, 'galeria')">Nuestro valle</a>
       <a href="/#como-funciona" [class.current]="seccionActiva === 'como-funciona'" [attr.aria-current]="seccionActiva === 'como-funciona' ? 'location' : null" (click)="navegar($event, 'como-funciona')">Cómo funciona</a>
       <a href="/#distritos" [class.current]="seccionActiva === 'distritos'" [attr.aria-current]="seccionActiva === 'distritos' ? 'location' : null" (click)="navegar($event, 'distritos')">Distritos</a>
+      <a routerLink="/reportes-publicos" routerLinkActive="current" ariaCurrentWhenActive="page" (click)="menuAbierto = false">Reportes públicos</a>
       <div class="nav-actions">
         @if (conSesion()) {
           <a class="register-button" [routerLink]="miPanel()" (click)="menuAbierto = false">Mi panel</a>

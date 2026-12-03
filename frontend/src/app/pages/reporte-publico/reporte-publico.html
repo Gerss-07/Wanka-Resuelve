@@ -1,0 +1,46 @@
+<app-header />
+<main class="publico">
+  <div class="container">
+    <a class="volver" routerLink="/reportes-publicos"><svg lucideArrowLeft aria-hidden="true" [size]="16"></svg> Reportes públicos</a>
+    @if (cargando()) {
+      <p class="estado-carga" role="status">Cargando reporte…</p>
+    } @else if (noEncontrado()) {
+      <div class="estado-vacio">
+        <h1>{{ codigo }}</h1>
+        <p role="alert">No encontramos un reporte público con ese código.</p>
+        <a class="principal" routerLink="/reportes-publicos"><svg lucideArrowLeft aria-hidden="true" [size]="16"></svg> Volver a los reportes públicos</a>
+      </div>
+    } @else if (error()) {
+      <div class="estado-vacio"><p role="alert">No pudimos cargar el reporte. {{ error() }}</p><button class="principal" type="button" (click)="cargar()">Volver a intentar</button></div>
+    } @else if (reporte(); as r) {
+      <article class="detalle">
+        <header class="detalle-cabecera">
+          <span class="overline">REPORTE PÚBLICO</span>
+          <h1>{{ r.codigo }}</h1>
+          <app-estado-badge [estado]="r.estado" />
+        </header>
+        <div class="row g-4">
+          <div class="col-12 col-lg-7">
+            <section class="panel">
+              <h2>{{ r.categoria }}</h2>
+              <p class="lugar"><svg lucideMapPin aria-hidden="true" [size]="16"></svg> {{ r.distrito }} · {{ r.referencia }}</p>
+              <p class="descripcion">{{ r.descripcion }}</p>
+              <p class="fecha">Registrado el <time [attr.datetime]="r.fechaCreacion">{{ r.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</time></p>
+            </section>
+          </div>
+          <div class="col-12 col-lg-5">
+            <section class="panel">
+              <h2>Fotografías</h2>
+              @if (r.fotos.length) {
+                <div class="fotos">@for (f of r.fotos; track f; let i = $index) { <img [src]="f" [alt]="'Foto ' + (i + 1) + ' del reporte ' + r.codigo" loading="lazy"> }</div>
+              } @else {
+                <p class="sin-fotos"><svg lucideImage aria-hidden="true" [size]="28"></svg> Sin fotografías</p>
+              }
+            </section>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</main>
+<app-footer />

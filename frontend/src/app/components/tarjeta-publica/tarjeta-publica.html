@@ -1,0 +1,19 @@
+@let r = reporte();
+<article class="tarjeta-publica">
+  <a class="foto" [routerLink]="['/reportes-publicos', r.codigo]" [attr.aria-label]="'Ver el reporte ' + r.codigo">
+    @if (r.fotoUrl) {
+      <img [src]="r.fotoUrl" [alt]="'Foto del reporte ' + r.codigo" loading="lazy">
+    } @else {
+      <span class="sin-foto"><svg lucideImage aria-hidden="true" [size]="34"></svg></span>
+    }
+  </a>
+  <div class="cuerpo">
+    <div class="cabecera">
+      <a class="codigo" [routerLink]="['/reportes-publicos', r.codigo]">{{ r.codigo }}</a>
+      <app-estado-badge [estado]="r.estado" />
+    </div>
+    <p class="categoria">{{ r.categoria }}</p>
+    <p class="lugar"><svg lucideMapPin aria-hidden="true" [size]="14"></svg> {{ r.distrito }} · {{ r.referencia }}</p>
+    <time [attr.datetime]="r.fechaCreacion">{{ r.fechaCreacion | date:'dd/MM/yyyy' }}</time>
+  </div>
+</article>

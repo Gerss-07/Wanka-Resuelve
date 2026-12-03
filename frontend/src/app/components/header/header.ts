@@ -1,11 +1,11 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, computed, HostListener, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { inicioPorRol, SesionService } from '../../services/sesion.service';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })

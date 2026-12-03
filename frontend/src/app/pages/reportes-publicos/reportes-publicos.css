@@ -1,0 +1,19 @@
+.publico { min-height: 70vh; padding-block: clamp(32px, 6vw, 64px); background: #f3f7f5; }
+.publico-cabecera { max-width: 720px; margin-bottom: 24px; }
+.overline { color: #006e68; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+h1 { margin: 8px 0; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -.035em; }
+.publico-cabecera p { margin: 0; color: #52676c; }
+.filtros { margin-bottom: 20px; padding: 18px; border: 1px solid #d6e2de; border-radius: 14px; background: #fff; }
+label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 800; }
+select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #c5d3d7; border-radius: 8px; font: inherit; background: #fff; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.principal, .secundario { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 8px; font: inherit; font-weight: 800; cursor: pointer; }
+.principal { border: 0; color: #fff; background: #0759b5; }
+.secundario { border: 1px solid #0759b5; color: #0759b5; background: #fff; }
+.principal:disabled, .secundario:disabled { opacity: .55; cursor: not-allowed; }
+.conteo { color: #52676c; font-weight: 700; }
+.estado-carga, .estado-vacio { display: grid; justify-items: center; gap: 12px; padding: 40px 16px; color: #52676c; text-align: center; }
+.estado-carga::before { content: ''; width: 26px; height: 26px; border: 3px solid #d6e3f5; border-top-color: #0759b5; border-radius: 50%; animation: girar .8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.estado-vacio p { margin: 0; }
+.paginacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 28px; font-weight: 700; }
