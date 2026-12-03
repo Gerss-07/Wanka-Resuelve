@@ -1,0 +1,30 @@
+/* Tableros (dashboard ciudadano y operador) */
+app-layout .tablero { margin-block: 16px; }
+app-layout .tarjeta { border-top: 4px solid var(--estado, var(--panel-blue)) !important; }
+app-layout .tarjeta-titulo { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--panel-muted); font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+app-layout .tarjeta-cifra { margin: .25rem 0 0; font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800; line-height: 1.1; color: var(--panel-ink); }
+app-layout .tarjeta-detalle { margin: .2rem 0 0; color: var(--panel-muted); font-size: .78rem; }
+app-layout .tablero-subtitulo { display: flex; align-items: center; gap: 8px; margin: 0 0 .8rem; font-size: 1rem; }
+app-layout .tablero-vacio { margin: 0; color: var(--panel-muted); }
+app-layout .punto { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: var(--estado, var(--panel-blue)); }
+app-layout .barra-apilada { display: flex; height: 18px; overflow: hidden; border-radius: 9px; background: #eef3f9; }
+app-layout .barra-apilada span { background: var(--estado); min-width: 4px; }
+app-layout .leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .8rem 0 0; padding: 0; list-style: none; font-size: .82rem; }
+app-layout .leyenda li { display: inline-flex; align-items: center; gap: 6px; }
+app-layout .movimientos { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+app-layout .movimientos li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; padding-bottom: .55rem; border-bottom: 1px solid #eaf0f7; font-size: .85rem; }
+app-layout .movimientos li:last-child { border-bottom: 0; padding-bottom: 0; }
+app-layout .movimientos a { font-weight: 800; color: #164ab0; }
+app-layout .movimientos time { color: var(--panel-muted); margin-left: auto; }
+app-layout .barras { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+app-layout .barras li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .6rem; font-size: .82rem; }
+app-layout .barras .pista { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: #eef3f9; overflow: hidden; }
+app-layout .barras .relleno { display: block; height: 100%; border-radius: 5px; background: var(--panel-blue); }
+/* Carga y estados vacíos */
+app-layout .f3-cargando { display: flex; align-items: center; gap: .7rem; margin: 0; color: var(--panel-muted); font-weight: 750; }
+app-layout .f3-cargando::before { content: ''; width: 1.2rem; height: 1.2rem; border: 3px solid #d6e3f5; border-top-color: var(--panel-blue); border-radius: 50%; animation: f3-girar .8s linear infinite; }
+@keyframes f3-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { app-layout .f3-cargando::before { animation-duration: 2.4s; } }
+app-layout .f3-vacio { display: grid; justify-items: center; gap: .6rem; padding: clamp(1.2rem, 4vw, 2.4rem) 1rem; text-align: center; color: var(--panel-muted); }
+app-layout .f3-vacio svg { color: #9fb3cf; }
+app-layout .f3-vacio p { margin: 0; max-width: 36rem; }

@@ -12,7 +12,7 @@ const NOMBRE_ROL: Record<Rol, string> = { CIUDADANO: 'Ciudadano', OPERADOR: 'Ope
   selector: 'app-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideClipboardList, LucidePlusCircle],
   templateUrl: './layout.html',
-  styleUrls: ['./layout.css', './panel.css'],
+  styleUrls: ['./layout.css', './panel.css', './tablero.css'],
   encapsulation: ViewEncapsulation.None,
 })
 export class Layout {
