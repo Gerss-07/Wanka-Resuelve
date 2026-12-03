@@ -1,0 +1,59 @@
+<section class="tablero" aria-labelledby="titulo-tablero-ciudadano">
+  <h2 id="titulo-tablero-ciudadano" class="visually-hidden">Resumen de mis reportes</h2>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">
+    <div class="col">
+      <div class="tarjeta h-100 bg-white rounded-3 border shadow-sm p-3">
+        <p class="tarjeta-titulo">Total</p>
+        <p class="tarjeta-cifra" data-conteo="TOTAL">{{ total() }}</p>
+      </div>
+    </div>
+    @for (e of conteos(); track e.valor) {
+      <div class="col">
+        <div class="tarjeta h-100 bg-white rounded-3 border shadow-sm p-3" [class]="e.clase">
+          <p class="tarjeta-titulo"><span class="punto" aria-hidden="true"></span>{{ e.nombre }}</p>
+          <p class="tarjeta-cifra" [attr.data-conteo]="e.valor">{{ e.cantidad }}</p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-12 col-lg-7">
+      <div class="h-100 bg-white rounded-3 border shadow-sm p-3">
+        <h3 class="tablero-subtitulo"><svg lucideChartBar aria-hidden="true" [size]="18"></svg> Proporción por estado</h3>
+        @if (total()) {
+          <div class="barra-apilada" role="img" [attr.aria-label]="'Distribución de ' + total() + ' reportes por estado'">
+            @for (e of conteos(); track e.valor) {
+              @if (e.cantidad) { <span [class]="e.clase" [style.width.%]="e.porcentaje" [title]="e.nombre + ': ' + e.cantidad"></span> }
+            }
+          </div>
+          <ul class="leyenda">
+            @for (e of conteos(); track e.valor) {
+              <li [class]="e.clase"><span class="punto" aria-hidden="true"></span>{{ e.nombre }} <strong>{{ e.porcentaje }} %</strong></li>
+            }
+          </ul>
+        } @else {
+          <p class="tablero-vacio">Cuando registres reportes, aquí verás cómo se distribuyen por estado.</p>
+        }
+      </div>
+    </div>
+    <div class="col-12 col-lg-5">
+      <div class="h-100 bg-white rounded-3 border shadow-sm p-3">
+        <h3 class="tablero-subtitulo"><svg lucideHistory aria-hidden="true" [size]="18"></svg> Últimos reportes</h3>
+        @if (ultimos().length) {
+          <ol class="movimientos">
+            @for (r of ultimos(); track r.id) {
+              <li>
+                <a [routerLink]="['/ciudadano/reportes', r.id]">{{ r.codigo }}</a>
+                <app-estado-badge [estado]="r.estado" />
+                <time [attr.datetime]="r.fechaCreacion">{{ r.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</time>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="tablero-vacio">Aún no hay movimientos.</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>

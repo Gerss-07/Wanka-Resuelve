@@ -3,13 +3,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucidePlus } from '@lucide/angular';
 import { EstadoBadge } from '../estado-badge/estado-badge';
+import { DashboardCiudadano } from '../dashboard-ciudadano/dashboard-ciudadano';
 import { ReporteResumen } from '../../interfaces/reporte.interface';
 import { ReporteService } from '../../services/reporte.service';
 import { AlertaService } from '../../services/alerta.service';
 
 @Component({
   selector: 'app-mis-reportes',
-  imports: [DatePipe, RouterLink, EstadoBadge, LucidePlus],
+  imports: [DatePipe, RouterLink, EstadoBadge, LucidePlus, DashboardCiudadano],
   templateUrl: './mis-reportes.html',
 })
 export class MisReportes {

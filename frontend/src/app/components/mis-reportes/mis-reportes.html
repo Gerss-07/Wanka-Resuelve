@@ -15,6 +15,7 @@
     <button type="button" class="f3-secondary" (click)="cargar()">Volver a intentar</button>
   </section>
 } @else {
+  <app-dashboard-ciudadano [reportes]="reportes()" />
   <section class="f3-panel f3-listado" aria-labelledby="titulo-listado">
     <div class="f3-listado-header">
       <div>
