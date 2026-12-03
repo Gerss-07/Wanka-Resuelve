@@ -8,6 +8,7 @@ import { AlertaService } from '../../services/alerta.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { OperadorService } from '../../services/operador.service';
 import { EstadoBadge } from '../estado-badge/estado-badge';
+import { DashboardOperador } from '../dashboard-operador/dashboard-operador';
 
 export const MENSAJE_FECHAS = 'La fecha final no puede ser anterior a la inicial';
 const ESTADOS: { valor: Estado; nombre: string }[] = [
@@ -20,7 +21,7 @@ const SIN_FILTROS: ModeloFiltros = { estado: '', id_categoria: '', id_distrito: 
 
 @Component({
   selector: 'app-bandeja-operador',
-  imports: [DatePipe, FormField, RouterLink, EstadoBadge],
+  imports: [DatePipe, FormField, RouterLink, EstadoBadge, DashboardOperador],
   templateUrl: './bandeja-operador.html',
 })
 export class BandejaOperador {
@@ -31,6 +32,8 @@ export class BandejaOperador {
   protected readonly categorias = signal<Catalogo[]>([]);
   protected readonly distritos = signal<Catalogo[]>([]);
   protected readonly reportes = signal<ReporteResumen[]>([]);
+  /** Última consulta sin filtros: alimenta el dashboard, que no cambia al filtrar. */
+  protected readonly general = signal<ReporteResumen[] | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal('');
 
@@ -62,7 +65,11 @@ export class BandejaOperador {
     const filtros: FiltrosBandeja = { estado: m.estado, idCategoria: m.id_categoria, idDistrito: m.id_distrito, fechaDesde: m.fecha_desde, fechaHasta: m.fecha_hasta };
     this.cargando.set(true);
     this.error.set('');
-    try { this.reportes.set(await this.operador.bandeja(filtros)); }
+    try {
+      const reportes = await this.operador.bandeja(filtros);
+      this.reportes.set(reportes);
+      if (!Object.values(filtros).some(Boolean)) this.general.set(reportes);
+    }
     catch (e) { this.error.set(this.alertas.errorHttp(e)); }
     finally { this.cargando.set(false); }
   }

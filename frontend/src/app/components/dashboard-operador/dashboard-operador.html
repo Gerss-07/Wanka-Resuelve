@@ -1,0 +1,76 @@
+<section class="tablero" aria-labelledby="titulo-tablero-operador">
+  <h2 id="titulo-tablero-operador" class="visually-hidden">Resumen de todos los reportes</h2>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+    <div class="col">
+      <div class="tarjeta estado-recibido h-100 bg-white rounded-3 border shadow-sm p-3">
+        <p class="tarjeta-titulo"><svg lucideInbox aria-hidden="true" [size]="16"></svg> Pendientes</p>
+        <p class="tarjeta-cifra" data-conteo="pendientes">{{ pendientes() }}</p>
+        <p class="tarjeta-detalle">Recibidos, por revisar</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="tarjeta estado-en-atencion h-100 bg-white rounded-3 border shadow-sm p-3">
+        <p class="tarjeta-titulo"><svg lucideWrench aria-hidden="true" [size]="16"></svg> En proceso</p>
+        <p class="tarjeta-cifra" data-conteo="en-proceso">{{ enProceso() }}</p>
+        <p class="tarjeta-detalle">Asignados y en atención</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="tarjeta estado-cerrado h-100 bg-white rounded-3 border shadow-sm p-3">
+        <p class="tarjeta-titulo"><svg lucideCircleCheck aria-hidden="true" [size]="16"></svg> Solucionados</p>
+        <p class="tarjeta-cifra" data-conteo="solucionados">{{ solucionados() }}</p>
+        <p class="tarjeta-detalle">Cerrados con solución</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="tarjeta estado-rechazado h-100 bg-white rounded-3 border shadow-sm p-3">
+        <p class="tarjeta-titulo"><svg lucideCircleX aria-hidden="true" [size]="16"></svg> Rechazados</p>
+        <p class="tarjeta-cifra" data-conteo="rechazados">{{ rechazados() }}</p>
+        <p class="tarjeta-detalle">Con motivo de rechazo</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-12 col-md-6 col-xl-4">
+      <div class="h-100 bg-white rounded-3 border shadow-sm p-3">
+        <h3 class="tablero-subtitulo"><svg lucideChartBar aria-hidden="true" [size]="18"></svg> Por categoría</h3>
+        @if (porCategoria().length) {
+          <ul class="barras" data-grafico="categoria">
+            @for (b of porCategoria(); track b.nombre) {
+              <li><span>{{ b.nombre }}</span><strong>{{ b.cantidad }}</strong><span class="pista"><span class="relleno" [style.width.%]="b.porcentaje"></span></span></li>
+            }
+          </ul>
+        } @else { <p class="tablero-vacio">Sin reportes registrados.</p> }
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-4">
+      <div class="h-100 bg-white rounded-3 border shadow-sm p-3">
+        <h3 class="tablero-subtitulo"><svg lucideMapPin aria-hidden="true" [size]="18"></svg> Por distrito</h3>
+        @if (porDistrito().length) {
+          <ul class="barras" data-grafico="distrito">
+            @for (b of porDistrito(); track b.nombre) {
+              <li><span>{{ b.nombre }}</span><strong>{{ b.cantidad }}</strong><span class="pista"><span class="relleno" [style.width.%]="b.porcentaje"></span></span></li>
+            }
+          </ul>
+        } @else { <p class="tablero-vacio">Sin reportes registrados.</p> }
+      </div>
+    </div>
+    <div class="col-12 col-xl-4">
+      <div class="h-100 bg-white rounded-3 border shadow-sm p-3">
+        <h3 class="tablero-subtitulo"><svg lucideClock aria-hidden="true" [size]="18"></svg> Recibidos más antiguos</h3>
+        @if (masAntiguos().length) {
+          <ol class="movimientos antiguos">
+            @for (r of masAntiguos(); track r.id) {
+              <li>
+                <strong>{{ r.codigo }}</strong>
+                <time [attr.datetime]="r.fechaCreacion">{{ r.fechaCreacion | date:'dd/MM/yyyy' }}</time>
+                <a [routerLink]="['/operador/reportes', r.id]" [attr.aria-label]="'Revisar ' + r.codigo">Revisar</a>
+              </li>
+            }
+          </ol>
+        } @else { <p class="tablero-vacio">No hay reportes pendientes de revisión.</p> }
+      </div>
+    </div>
+  </div>
+</section>

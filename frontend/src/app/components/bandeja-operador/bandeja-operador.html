@@ -6,6 +6,8 @@
   </div>
 </header>
 
+@if (general(); as todos) { <app-dashboard-operador [reportes]="todos" /> }
+
 <form class="f3-panel f3-form f3-filtros" (submit)="filtrar($event)" novalidate aria-label="Filtros de la bandeja">
   <div class="f3-form-grid">
     <div>
