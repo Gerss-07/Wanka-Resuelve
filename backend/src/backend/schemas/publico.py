@@ -9,6 +9,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.schemas.catalogos import Categoria, Distrito
+
 
 EstadoPublico = Literal["ASIGNADO", "EN_ATENCION", "CERRADO"]
 ESTADOS_PUBLICOS: tuple[str, ...] = ("ASIGNADO", "EN_ATENCION", "CERRADO")
@@ -63,6 +65,13 @@ class FiltrosPublicos(BaseModel):
     id_distrito: int | None = Field(default=None, gt=0)
     pagina: int = Field(default=1, ge=1)
     por_pagina: int = Field(default=POR_PAGINA_POR_DEFECTO, ge=1, le=POR_PAGINA_MAXIMO)
+
+
+class CatalogosPublicos(BaseModel):
+    """Catálogos para los filtros de la consulta pública (sin sesión)."""
+
+    categorias: list[Categoria]
+    distritos: list[Distrito]
 
 
 class PaginaPublica(BaseModel):

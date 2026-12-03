@@ -66,6 +66,13 @@ def test_recibido_y_rechazado_no_son_publicos(client, reportes, estado):
     assert respuesta.json() == {"detail": "Reporte no encontrado"}
 
 
+def test_catalogos_publicos_sin_token(client):
+    cuerpo = client.get("/publico/catalogos").json()
+    assert len(cuerpo["categorias"]) == 5 and len(cuerpo["distritos"]) == 3
+    assert set(cuerpo["categorias"][0]) == {"id_categoria", "nombre"}
+    assert set(cuerpo["distritos"][0]) == {"id_distrito", "nombre"}
+
+
 def test_codigo_inexistente_da_404(client, reportes):
     assert client.get("/publico/reportes/WR-2026-999999").status_code == 404
 

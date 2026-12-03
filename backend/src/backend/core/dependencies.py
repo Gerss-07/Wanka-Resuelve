@@ -52,7 +52,7 @@ AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 
 
 def get_publico_service(connection: DbDep) -> PublicoService:
-    return PublicoService(ReportePublicoRepository(connection), FotoRepository(connection))
+    return PublicoService(ReportePublicoRepository(connection), FotoRepository(connection), CatalogoRepository(connection))
 
 
 PublicoServiceDep = Annotated[PublicoService, Depends(get_publico_service)]

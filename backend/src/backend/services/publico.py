@@ -1,9 +1,11 @@
 """Consulta pública (F7): arma las respuestas sin datos personales ni coordenadas."""
 
+from backend.repositories.catalogos import CatalogoRepository
 from backend.repositories.fotos import FotoRepository
 from backend.repositories.reportes import ReportePublicoRepository
+from backend.schemas.catalogos import Categoria, Distrito
 from backend.schemas.publico import (
-    FiltrosPublicos, NombreCatalogo, PaginaPublica, ReportePublico, ReportePublicoDetalle,
+    CatalogosPublicos, FiltrosPublicos, NombreCatalogo, PaginaPublica, ReportePublico, ReportePublicoDetalle,
     ResumenPublico, TotalesPorEstado,
 )
 from backend.services.exceptions import NoEncontrado
@@ -14,9 +16,16 @@ MENSAJE_NO_PUBLICO = "Reporte no encontrado"
 
 
 class PublicoService:
-    def __init__(self, repository: ReportePublicoRepository, fotos: FotoRepository):
+    def __init__(self, repository: ReportePublicoRepository, fotos: FotoRepository, catalogos: CatalogoRepository):
         self.repository = repository
         self.fotos = fotos
+        self.catalogos = catalogos
+
+    def catalogos_publicos(self) -> CatalogosPublicos:
+        return CatalogosPublicos(
+            categorias=[Categoria(**c) for c in self.catalogos.listar_categorias()],
+            distritos=[Distrito(**d) for d in self.catalogos.listar_distritos()],
+        )
 
     def resumen(self, limite: int) -> ResumenPublico:
         filas = self.repository.listar(None, None, None, limite)
