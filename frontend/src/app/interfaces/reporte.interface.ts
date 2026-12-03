@@ -1,10 +1,9 @@
 import { CategoriaApi, DistritoApi, Catalogo } from './catalogo.interface';
 export type Estado = 'RECIBIDO' | 'ASIGNADO' | 'EN_ATENCION' | 'CERRADO' | 'RECHAZADO';
-export type Prioridad = 'BAJA' | 'MEDIA' | 'ALTA';
 export interface ReporteResumenApi {
   id_reporte: number; codigo: string; ciudadano: { id_usuario: number; nombre: string };
   categoria: CategoriaApi; distrito: DistritoApi; estado: Estado;
-  prioridad: Prioridad | null; fecha_creacion: string;
+  prioridad: 'BAJA' | 'MEDIA' | 'ALTA' | null; fecha_creacion: string;
 }
 export interface ReporteDetalleApi extends ReporteResumenApi {
   descripcion: string; referencia: string; latitud: number; longitud: number;
@@ -16,7 +15,7 @@ export interface ReporteDetalleApi extends ReporteResumenApi {
 }
 export interface ReporteResumen {
   id: number; codigo: string; ciudadano: string; categoria: Catalogo; distrito: Catalogo;
-  estado: Estado; prioridad: Prioridad | null; fechaCreacion: string;
+  estado: Estado; prioridad: string | null; fechaCreacion: string;
 }
 export interface ReporteDetalle extends ReporteResumen {
   descripcion: string; referencia: string; latitud: number; longitud: number; entidad: string | null;
@@ -26,3 +25,13 @@ export interface ReporteDetalle extends ReporteResumen {
 }
 export interface ReporteDatos { idCategoria: number; idDistrito: number; descripcion: string; referencia: string; latitud: number; longitud: number }
 export interface ReporteDatosApi { id_categoria: number; id_distrito: number; descripcion: string; referencia: string; latitud: number; longitud: number }
+
+export type Prioridad = 'BAJA' | 'MEDIA' | 'ALTA';
+/** Filtros de la bandeja; '' significa «sin filtro». Fechas AAAA-MM-DD. */
+export interface FiltrosBandeja { estado: Estado | ''; idCategoria: string; idDistrito: string; fechaDesde: string; fechaHasta: string }
+export interface FiltrosBandejaApi { estado?: Estado; id_categoria?: string; id_distrito?: string; fecha_desde?: string; fecha_hasta?: string }
+export interface ReporteAsignar { prioridad: Prioridad; idEntidad: number }
+export interface ReporteAsignarApi { prioridad: Prioridad; id_entidad: number }
+export interface ReporteRechazarApi { motivo: string }
+export interface ReporteIniciarAtencionApi { comentario: string | null }
+export interface ReporteCerrarApi { comentario_solucion: string }

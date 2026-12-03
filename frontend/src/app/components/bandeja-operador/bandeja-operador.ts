@@ -1,115 +1,74 @@
-import { DatePipe, TitleCasePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { form, FormField, submit, validate } from '@angular/forms/signals';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LucideArrowUpRight, LucideClipboardList, LucideSlidersHorizontal } from '@lucide/angular';
-import { map } from 'rxjs';
+import { DatePipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, validate } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { Catalogo } from '../../interfaces/catalogo.interface';
-import { FiltrosOperador } from '../../interfaces/operador.interface';
-import { Estado, ReporteResumen } from '../../interfaces/reporte.interface';
-import { CatalogoService } from '../../services/catalogo.service';
+import { Estado, FiltrosBandeja, ReporteResumen } from '../../interfaces/reporte.interface';
 import { AlertaService } from '../../services/alerta.service';
-import { errorOperador, OperadorService } from '../../services/operador.service';
+import { CatalogoService } from '../../services/catalogo.service';
+import { OperadorService } from '../../services/operador.service';
 import { EstadoBadge } from '../estado-badge/estado-badge';
-import { ResumenOperador } from './resumen-operador';
 
-const SIN_FILTROS: FiltrosOperador = {
-  estado: '', idCategoria: '', idDistrito: '', fechaDesde: '', fechaHasta: '',
-};
+export const MENSAJE_FECHAS = 'La fecha final no puede ser anterior a la inicial';
+const ESTADOS: { valor: Estado; nombre: string }[] = [
+  { valor: 'RECIBIDO', nombre: 'Recibido' }, { valor: 'ASIGNADO', nombre: 'Asignado' },
+  { valor: 'EN_ATENCION', nombre: 'En atención' }, { valor: 'CERRADO', nombre: 'Cerrado' },
+  { valor: 'RECHAZADO', nombre: 'Rechazado' },
+];
+interface ModeloFiltros { estado: Estado | ''; id_categoria: string; id_distrito: string; fecha_desde: string; fecha_hasta: string }
+const SIN_FILTROS: ModeloFiltros = { estado: '', id_categoria: '', id_distrito: '', fecha_desde: '', fecha_hasta: '' };
 
 @Component({
   selector: 'app-bandeja-operador',
-  imports: [DatePipe, TitleCasePipe, FormField, RouterLink, EstadoBadge, LucideArrowUpRight, LucideClipboardList, LucideSlidersHorizontal, ResumenOperador],
+  imports: [DatePipe, FormField, RouterLink, EstadoBadge],
   templateUrl: './bandeja-operador.html',
-  styleUrl: './bandeja-operador.scss',
 })
 export class BandejaOperador {
-  private readonly api = inject(OperadorService);
+  private readonly operador = inject(OperadorService);
   private readonly catalogo = inject(CatalogoService);
-  private readonly avisos = inject(AlertaService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly modelo = signal({ ...SIN_FILTROS });
-  private aplicados = SIN_FILTROS;
-  protected readonly filtros = form(this.modelo, campos => {
-    validate(campos.fechaHasta, ({ value, valueOf }) => {
-      const desde = valueOf(campos.fechaDesde);
-      const hasta = value();
-      return desde && hasta && desde > hasta
-        ? { kind: 'rango', message: 'La fecha final debe ser igual o posterior a la fecha inicial.' }
-        : null;
-    });
-  });
-
-  protected readonly estados: { valor: Estado; nombre: string }[] = [
-    { valor: 'RECIBIDO', nombre: 'Recibido' },
-    { valor: 'ASIGNADO', nombre: 'Asignado' },
-    { valor: 'EN_ATENCION', nombre: 'En atención' },
-    { valor: 'CERRADO', nombre: 'Cerrado' },
-    { valor: 'RECHAZADO', nombre: 'Rechazado' },
-  ];
+  private readonly alertas = inject(AlertaService);
+  protected readonly estados = ESTADOS;
   protected readonly categorias = signal<Catalogo[]>([]);
   protected readonly distritos = signal<Catalogo[]>([]);
   protected readonly reportes = signal<ReporteResumen[]>([]);
-  protected readonly codigo = toSignal(this.route.queryParamMap.pipe(
-    map(params => (params.get('codigo') ?? '').trim()),
-  ), { initialValue: '' });
-  protected readonly reportesVisibles = computed(() => {
-    const codigo = this.codigo().toUpperCase();
-    return this.reportes().filter(reporte => reporte.codigo.toUpperCase().includes(codigo));
-  });
-  protected readonly cargando = signal(false);
-  protected readonly cargandoCatalogos = signal(false);
+  protected readonly cargando = signal(true);
   protected readonly error = signal('');
-  protected readonly errorCatalogos = signal('');
+
+  protected readonly modelo = signal<ModeloFiltros>({ ...SIN_FILTROS });
+  protected readonly formulario = form(this.modelo, (esquema) => {
+    validate(esquema.fecha_hasta, ({ value, valueOf }) => {
+      const desde = valueOf(esquema.fecha_desde);
+      return desde && value() && value() < desde ? { kind: 'rango', message: MENSAJE_FECHAS } : undefined;
+    });
+  });
 
   constructor() {
     void this.cargarCatalogos();
-    void this.cargar();
+    void this.filtrar();
   }
 
-  protected async cargarCatalogos(): Promise<void> {
-    this.cargandoCatalogos.set(true);
-    this.errorCatalogos.set('');
+  private async cargarCatalogos(): Promise<void> {
     try {
       const [categorias, distritos] = await Promise.all([this.catalogo.categorias(), this.catalogo.distritos()]);
       this.categorias.set(categorias);
       this.distritos.set(distritos);
-    } catch (error) {
-      this.errorCatalogos.set(errorOperador(error, 'No se pudieron cargar las categorías y los distritos.'));
-      void this.avisos.error(this.errorCatalogos());
-    } finally {
-      this.cargandoCatalogos.set(false);
-    }
+    } catch (e) { this.alertas.errorHttp(e); }
   }
 
-  protected aplicar(evento: Event): void {
-    evento.preventDefault();
-    if (this.cargando()) return;
-    void submit(this.filtros, async () => {
-      this.aplicados = { ...this.modelo() };
-      await this.cargar();
-    });
+  protected async filtrar(evento?: Event): Promise<void> {
+    evento?.preventDefault();
+    if (this.formulario().invalid()) { this.formulario().markAsTouched(); return; }
+    const m = this.modelo();
+    const filtros: FiltrosBandeja = { estado: m.estado, idCategoria: m.id_categoria, idDistrito: m.id_distrito, fechaDesde: m.fecha_desde, fechaHasta: m.fecha_hasta };
+    this.cargando.set(true);
+    this.error.set('');
+    try { this.reportes.set(await this.operador.bandeja(filtros)); }
+    catch (e) { this.error.set(this.alertas.errorHttp(e)); }
+    finally { this.cargando.set(false); }
   }
 
   protected limpiar(): void {
-    if (this.cargando()) return;
-    this.filtros().reset({ ...SIN_FILTROS });
-    this.aplicados = SIN_FILTROS;
-    void this.cargar();
-  }
-
-  protected async cargar(): Promise<void> {
-    if (this.cargando()) return;
-    this.cargando.set(true);
-    this.error.set('');
-    try {
-      this.reportes.set(await this.api.listar(this.aplicados));
-    } catch (error) {
-      this.error.set(errorOperador(error, 'FastAPI no pudo cargar la bandeja del operador.'));
-      void this.avisos.error(this.error());
-    } finally {
-      this.cargando.set(false);
-    }
+    this.formulario().reset({ ...SIN_FILTROS });
+    void this.filtrar();
   }
 }

@@ -1,71 +1,57 @@
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
-  AsignarReporteApi, CerrarReporteApi, FiltrosOperador, IniciarAtencionApi, RechazarReporteApi,
-} from '../interfaces/operador.interface';
-import { Prioridad, ReporteDetalle, ReporteDetalleApi, ReporteResumen, ReporteResumenApi } from '../interfaces/reporte.interface';
-import { detalleDesdeApi, resumenDesdeApi } from './reporte.service';
+  FiltrosBandeja, FiltrosBandejaApi, ReporteAsignar, ReporteAsignarApi, ReporteCerrarApi, ReporteDetalle, ReporteDetalleApi,
+  ReporteIniciarAtencionApi, ReporteRechazarApi, ReporteResumen, ReporteResumenApi,
+} from '../interfaces/reporte.interface';
+import { ReporteService } from './reporte.service';
 
+/** Bandeja y transiciones del operador (sección 7). */
 @Injectable({ providedIn: 'root' })
 export class OperadorService {
   private readonly http = inject(HttpClient);
+  private readonly reportes = inject(ReporteService);
   private readonly url = `${environment.apiUrl}/operador/reportes`;
 
-  async listar(filtros: FiltrosOperador): Promise<ReporteResumen[]> {
-    const valores = {
-      estado: filtros.estado,
-      id_categoria: filtros.idCategoria,
-      id_distrito: filtros.idDistrito,
-      fecha_desde: filtros.fechaDesde,
-      fecha_hasta: filtros.fechaHasta,
-    };
-    const params = new HttpParams({
-      fromObject: Object.fromEntries(Object.entries(valores).filter(([, valor]) => valor !== '')),
-    });
-    const reportes = await firstValueFrom(this.http.get<ReporteResumenApi[]>(this.url, { params }));
-    return reportes.map(resumenDesdeApi);
+  /** Solo viajan los filtros con valor. */
+  private filtrosHaciaApi(f: FiltrosBandeja): FiltrosBandejaApi {
+    const api: FiltrosBandejaApi = {};
+    if (f.estado) api.estado = f.estado;
+    if (f.idCategoria) api.id_categoria = f.idCategoria;
+    if (f.idDistrito) api.id_distrito = f.idDistrito;
+    if (f.fechaDesde) api.fecha_desde = f.fechaDesde;
+    if (f.fechaHasta) api.fecha_hasta = f.fechaHasta;
+    return api;
+  }
+  private asignarHaciaApi(d: ReporteAsignar): ReporteAsignarApi {
+    return { prioridad: d.prioridad, id_entidad: d.idEntidad };
   }
 
-  asignar(id: number, prioridad: Prioridad, idEntidad: number): Promise<ReporteDetalle> {
-    return this.transicion(id, 'asignar', { prioridad, id_entidad: idEntidad });
+  async bandeja(filtros: FiltrosBandeja): Promise<ReporteResumen[]> {
+    const params = new HttpParams({ fromObject: { ...this.filtrosHaciaApi(filtros) } });
+    const r = await firstValueFrom(this.http.get<ReporteResumenApi[]>(this.url, { params }));
+    return r.map(x => this.reportes.resumenDesdeApi(x));
   }
-
+  asignar(id: number, datos: ReporteAsignar): Promise<ReporteDetalle> {
+    return this.accion(id, 'asignar', this.asignarHaciaApi(datos));
+  }
   rechazar(id: number, motivo: string): Promise<ReporteDetalle> {
-    return this.transicion(id, 'rechazar', { motivo: motivo.trim() });
+    const cuerpo: ReporteRechazarApi = { motivo: motivo.trim() };
+    return this.accion(id, 'rechazar', cuerpo);
   }
-
+  /** Un comentario vacío se envía como null (el backend lo guarda como NULL). */
   iniciarAtencion(id: number, comentario: string): Promise<ReporteDetalle> {
-    const texto = comentario.trim();
-    return this.transicion(id, 'iniciar-atencion', texto ? { comentario: texto } : {});
+    const cuerpo: ReporteIniciarAtencionApi = { comentario: comentario.trim() || null };
+    return this.accion(id, 'iniciar-atencion', cuerpo);
+  }
+  cerrar(id: number, comentarioSolucion: string): Promise<ReporteDetalle> {
+    const cuerpo: ReporteCerrarApi = { comentario_solucion: comentarioSolucion.trim() };
+    return this.accion(id, 'cerrar', cuerpo);
   }
 
-  cerrar(id: number, solucion: string): Promise<ReporteDetalle> {
-    return this.transicion(id, 'cerrar', { comentario_solucion: solucion.trim() });
+  private async accion(id: number, accion: string, cuerpo: object): Promise<ReporteDetalle> {
+    return this.reportes.desdeApi(await firstValueFrom(this.http.post<ReporteDetalleApi>(`${this.url}/${id}/${accion}`, cuerpo)));
   }
-
-  private async transicion(
-    id: number,
-    accion: 'asignar' | 'rechazar' | 'iniciar-atencion' | 'cerrar',
-    datos: AsignarReporteApi | RechazarReporteApi | IniciarAtencionApi | CerrarReporteApi,
-  ): Promise<ReporteDetalle> {
-    return detalleDesdeApi(await firstValueFrom(
-      this.http.post<ReporteDetalleApi>(`${this.url}/${id}/${accion}`, datos),
-    ));
-  }
-}
-
-export function errorOperador(error: unknown, alternativo: string): string {
-  if (error instanceof HttpErrorResponse) {
-    if (error.status === 0) return 'No se pudo conectar con FastAPI.';
-    if (error.status === 404 && error.error?.detail === 'Not Found') {
-      return `${alternativo.replace(/\.$/, '')} (HTTP 404).`;
-    }
-    if ([401, 403, 404, 409, 422].includes(error.status)) {
-      const detalle: unknown = error.error?.detail;
-      if (typeof detalle === 'string' && detalle.trim()) return detalle;
-    }
-  }
-  return alternativo;
 }
