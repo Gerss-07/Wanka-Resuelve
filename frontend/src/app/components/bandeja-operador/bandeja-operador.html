@@ -65,10 +65,17 @@
     <div class="f3-listado-header">
       <div>
         <h2 id="titulo-bandeja">Reportes</h2>
-        <p>{{ reportes().length }} reportes encontrados</p>
+        <p>{{ visibles().length }} reportes encontrados</p>
       </div>
+      <app-buscador-codigo [(termino)]="busqueda" etiqueta="Buscar reporte por código" />
     </div>
-    @if (!reportes().length) {
+    @if (busqueda() && !visibles().length) {
+      <div class="f3-vacio">
+        <svg lucideSearch aria-hidden="true" [size]="40"></svg>
+        <p>No se encontró el código «{{ busqueda() }}» entre los reportes cargados.</p>
+        <button class="f3-secondary" type="button" (click)="busqueda.set('')"><svg lucideRotateCcw aria-hidden="true" [size]="16"></svg> Limpiar búsqueda</button>
+      </div>
+    } @else if (!reportes().length) {
       <div class="f3-vacio">
         <svg lucideSearch aria-hidden="true" [size]="40"></svg>
         <p>No hay reportes con estos filtros.</p>
@@ -79,7 +86,7 @@
         <table aria-labelledby="titulo-bandeja">
           <thead><tr><th scope="col">Código</th><th scope="col">Ciudadano</th><th scope="col">Categoría</th><th scope="col">Distrito</th><th scope="col">Estado</th><th scope="col">Prioridad</th><th scope="col">Fecha</th><th scope="col">Acciones</th></tr></thead>
           <tbody>
-            @for (r of reportes(); track r.id) {
+            @for (r of visibles(); track r.id) {
               <tr>
                 <td><strong>{{ r.codigo }}</strong></td>
                 <td><span class="f3-mobile-label" aria-hidden="true">Ciudadano</span>{{ r.ciudadano }}</td>
