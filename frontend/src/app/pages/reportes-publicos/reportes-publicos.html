@@ -50,7 +50,7 @@
         </div>
       } @else {
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          @for (r of p.reportes; track r.codigo) { <div class="col"><app-tarjeta-publica [reporte]="r" /></div> }
+          @for (r of p.reportes; track $index) { <div class="col"><app-tarjeta-publica [reporte]="r" /></div> }
         </div>
         @if (totalPaginas() > 1) {
           <nav class="paginacion" aria-label="Paginación">

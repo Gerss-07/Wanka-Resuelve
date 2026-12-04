@@ -64,25 +64,4 @@ describe('MisReportes', () => {
     boton!.click(); await fixture.whenStable();
     expect(llamadas).toBe(0);
   });
-
-  it('filtra «Mis reportes» por código sin distinguir mayúsculas', async () => {
-    const base = { ciudadano: 'Ana', categoria: { id: 1, nombre: 'Pistas' }, distrito: { id: 1, nombre: 'Huancayo' }, estado: 'RECIBIDO', prioridad: null };
-    const lista = [{ ...base, id: 5, codigo: 'WR-2026-000005', fechaCreacion: '2026-11-25T10:00:00' }, { ...base, id: 7, codigo: 'WR-2026-000007', fechaCreacion: '2026-11-26T10:00:00' }];
-    TestBed.resetTestingModule();
-    await TestBed.configureTestingModule({
-      imports: [MisReportes], providers: [provideRouter([]), { provide: ReporteService, useValue: { listar: () => Promise.resolve(lista) } }, { provide: AlertaService, useValue: { errorHttp: () => '' } }]
-    }).compileComponents();
-    const fixture = TestBed.createComponent(MisReportes);
-    await fixture.whenStable(); fixture.detectChanges();
-    const c = fixture.componentInstance as any;
-    const el = fixture.nativeElement as HTMLElement;
-    const codigos = () => Array.from(el.querySelectorAll('tbody tr strong'), s => s.textContent);
-    expect(codigos()).toEqual(['WR-2026-000007', 'WR-2026-000005']);
-    c.busqueda.set('wr-2026-000007'); fixture.detectChanges();
-    expect(codigos()).toEqual(['WR-2026-000007']);
-    c.busqueda.set('000005'); fixture.detectChanges();
-    expect(codigos()).toEqual(['WR-2026-000005']);
-    c.busqueda.set('42'); fixture.detectChanges();
-    expect(el.textContent).toContain('No se encontró el código');
-  });
 });

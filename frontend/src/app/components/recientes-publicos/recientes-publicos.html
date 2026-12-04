@@ -6,18 +6,6 @@
         <h2 id="recientes-titulo">Reportes recientes de la ciudad</h2>
         <p>Incidencias ya revisadas por el operador. No se muestran datos personales ni ubicaciones exactas.</p>
       </div>
-      <form class="consulta" role="search" (submit)="consultar($event)" novalidate aria-label="Consulta tu reporte por código">
-        <label for="consulta-codigo">Consulta tu reporte por código</label>
-        <div class="consulta-fila">
-          <input id="consulta-codigo" type="search" [formField]="formulario.codigo" placeholder="WR-2026-000005" autocomplete="off" aria-describedby="consulta-errores">
-          <button type="submit" [disabled]="formulario().invalid()"><svg lucideSearch aria-hidden="true" [size]="16"></svg> Consultar</button>
-        </div>
-        <div id="consulta-errores">
-          @if (formulario.codigo().invalid() && formulario.codigo().touched()) {
-            @for (e of formulario.codigo().errors(); track $index) { <small>{{ e.message }}</small> }
-          }
-        </div>
-      </form>
     </div>
 
     <div class="row row-cols-1 row-cols-md-3 g-3 cifras">
@@ -34,7 +22,7 @@
       <div class="estado-vacio"><p>Todavía no hay reportes públicos. Aparecerán cuando el operador los revise.</p></div>
     } @else {
       <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-        @for (r of resumen()!.recientes; track r.codigo) { <div class="col"><app-tarjeta-publica [reporte]="r" /></div> }
+        @for (r of resumen()!.recientes; track $index) { <div class="col"><app-tarjeta-publica [reporte]="r" /></div> }
       </div>
     }
     <div class="ver-todos"><a class="boton-principal" routerLink="/reportes-publicos">Ver todos los reportes <svg lucideArrowRight aria-hidden="true" [size]="18"></svg></a></div>

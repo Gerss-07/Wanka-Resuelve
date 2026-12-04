@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   CatalogosPublicos, CatalogosPublicosApi, FiltrosPublicos, PaginaPublica, PaginaPublicaApi, ReportePublico,
-  ReportePublicoApi, ReportePublicoDetalle, ReportePublicoDetalleApi, ResumenPublico, ResumenPublicoApi,
+  ReportePublicoApi, ResumenPublico, ResumenPublicoApi,
 } from '../interfaces/publico.interface';
 
 /** Consulta pública sin sesión (F7). Sin sesión, el interceptor no agrega el token. */
@@ -16,12 +16,9 @@ export class PublicoService {
   private foto(url: string): string { return new URL(url, environment.apiUrl).href; }
   private desdeApi(r: ReportePublicoApi): ReportePublico {
     return {
-      codigo: r.codigo, categoria: r.categoria.nombre, distrito: r.distrito.nombre, referencia: r.referencia,
+      categoria: r.categoria.nombre, distrito: r.distrito.nombre, referencia: r.referencia,
       estado: r.estado, fechaCreacion: r.fecha_creacion, fotoUrl: r.foto_url ? this.foto(r.foto_url) : null,
     };
-  }
-  private detalleDesdeApi(r: ReportePublicoDetalleApi): ReportePublicoDetalle {
-    return { ...this.desdeApi(r), descripcion: r.descripcion, fotos: r.fotos.map(f => this.foto(f)) };
   }
   /** Solo viajan los filtros con valor; la página y su tamaño siempre. */
   private haciaApi(f: FiltrosPublicos): HttpParams {
@@ -46,9 +43,5 @@ export class PublicoService {
   async listar(filtros: FiltrosPublicos): Promise<PaginaPublica> {
     const r = await firstValueFrom(this.http.get<PaginaPublicaApi>(`${this.url}/reportes`, { params: this.haciaApi(filtros) }));
     return { total: r.total, pagina: r.pagina, porPagina: r.por_pagina, reportes: r.reportes.map(x => this.desdeApi(x)) };
-  }
-  async detalle(codigo: string): Promise<ReportePublicoDetalle> {
-    const r = await firstValueFrom(this.http.get<ReportePublicoDetalleApi>(`${this.url}/reportes/${encodeURIComponent(codigo.trim())}`));
-    return this.detalleDesdeApi(r);
   }
 }

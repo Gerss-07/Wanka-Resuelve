@@ -16,8 +16,8 @@ describe('PublicoService', () => {
     expect(params.keys().sort()).toEqual(['estado', 'id_distrito', 'pagina', 'por_pagina']);
     expect([params.get('pagina'), params.get('por_pagina'), params.get('estado'), params.get('id_distrito')]).toEqual(['2', '12', 'CERRADO', '3']);
     expect(peticion.request.headers.has('Authorization')).toBe(false);
-    peticion.flush({ total: 13, pagina: 2, por_pagina: 12, reportes: [{ codigo: 'WR-2026-000013', categoria: { nombre: 'Pistas' }, distrito: { nombre: 'Chilca' }, referencia: 'Jr. Real', estado: 'CERRADO', fecha_creacion: '2026-11-26T15:04:00', foto_url: '/uploads/reportes/a.jpg' }] });
-    await expect(promesa).resolves.toMatchObject({ total: 13, pagina: 2, porPagina: 12, reportes: [{ codigo: 'WR-2026-000013', categoria: 'Pistas', fotoUrl: `${environment.apiUrl}/uploads/reportes/a.jpg` }] });
+    peticion.flush({ total: 13, pagina: 2, por_pagina: 12, reportes: [{ categoria: { nombre: 'Pistas' }, distrito: { nombre: 'Chilca' }, referencia: 'Jr. Real', estado: 'CERRADO', fecha_creacion: '2026-11-26T15:04:00', foto_url: '/uploads/reportes/a.jpg' }] });
+    await expect(promesa).resolves.toMatchObject({ total: 13, pagina: 2, porPagina: 12, reportes: [{ categoria: 'Pistas', fotoUrl: `${environment.apiUrl}/uploads/reportes/a.jpg` }] });
     http.verify();
   });
 });

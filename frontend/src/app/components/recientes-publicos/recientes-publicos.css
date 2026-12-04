@@ -4,15 +4,9 @@
 .overline { color: #006e68; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
 h2 { margin: 8px 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -.03em; }
 .recientes-cabecera p { margin: 0; color: #52676c; }
-.consulta { display: grid; gap: 6px; width: min(100%, 380px); }
-.consulta label { font-size: 14px; font-weight: 800; }
-.consulta-fila { display: flex; gap: 8px; }
-.consulta input { flex: 1; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #c5d3d7; border-radius: 8px; font: inherit; background: #fff; }
-.consulta button, .boton-principal, .boton-secundario { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 8px; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
-.consulta button, .boton-principal { border: 0; color: #fff; background: #0759b5; }
-.consulta button:disabled { opacity: .6; cursor: not-allowed; }
+.boton-principal, .boton-secundario { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 8px; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
+.boton-principal { border: 0; color: #fff; background: #0759b5; }
 .boton-secundario { border: 1px solid #0759b5; color: #0759b5; background: #fff; }
-.consulta small { color: #a52e2e; }
 .cifras { margin-bottom: 28px; }
 .cifra { display: flex; align-items: center; gap: 14px; height: 100%; padding: 16px 18px; border: 1px solid #d6e2de; border-left: 5px solid var(--estado); border-radius: 12px; background: #fff; }
 .cifra svg { color: var(--estado); }
@@ -23,4 +17,3 @@ h2 { margin: 8px 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter
 @keyframes girar { to { transform: rotate(360deg); } }
 .estado-vacio p { margin: 0; }
 .ver-todos { display: flex; justify-content: center; margin-top: 32px; }
-@media (max-width: 575px) { .consulta-fila { flex-direction: column; } }

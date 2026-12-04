@@ -33,6 +33,5 @@ export const routes: Routes = [
   },
   // Consulta pública (F7): sin sesión ni guards.
   { path: 'reportes-publicos', title: 'Reportes públicos · Wanka Resuelve', loadComponent: () => import('./pages/reportes-publicos/reportes-publicos').then(m => m.ReportesPublicos) },
-  { path: 'reportes-publicos/:codigo', title: 'Reporte público · Wanka Resuelve', loadComponent: () => import('./pages/reporte-publico/reporte-publico').then(m => m.ReportePublico) },
   { path: '**', redirectTo: '' },
 ];

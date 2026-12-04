@@ -22,15 +22,8 @@
         <h2 id="titulo-listado">Incidencias registradas</h2>
         <p>{{ reportes().length }} reportes en total</p>
       </div>
-      <app-buscador-codigo [(termino)]="busqueda" etiqueta="Buscar entre mis reportes por código" />
     </div>
-    @if (busqueda() && !visibles().length) {
-      <div class="f3-vacio">
-        <svg lucideSearch aria-hidden="true" [size]="40"></svg>
-        <p>No se encontró el código «{{ busqueda() }}» entre tus reportes.</p>
-        <button class="f3-secondary" type="button" (click)="busqueda.set('')"><svg lucideRotateCcw aria-hidden="true" [size]="16"></svg> Limpiar búsqueda</button>
-      </div>
-    } @else if (!visibles().length) {
+    @if (!visibles().length) {
       <div class="f3-vacio">
         <svg lucideFilePlus aria-hidden="true" [size]="40"></svg>
         <p>Aún no tienes reportes. Registra una incidencia para empezar su seguimiento.</p>
