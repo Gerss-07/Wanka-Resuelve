@@ -1,24 +1,18 @@
 """Consulta pública (F7): arma las respuestas sin datos personales ni coordenadas."""
 
 from backend.repositories.catalogos import CatalogoRepository
-from backend.repositories.fotos import FotoRepository
 from backend.repositories.reportes import ReportePublicoRepository
 from backend.schemas.catalogos import Categoria, Distrito
 from backend.schemas.publico import (
-    CatalogosPublicos, FiltrosPublicos, NombreCatalogo, PaginaPublica, ReportePublico, ReportePublicoDetalle,
+    CatalogosPublicos, FiltrosPublicos, NombreCatalogo, PaginaPublica, ReportePublico,
     ResumenPublico, TotalesPorEstado,
 )
-from backend.services.exceptions import NoEncontrado
 from backend.services.fotos import FotoService
 
 
-MENSAJE_NO_PUBLICO = "Reporte no encontrado"
-
-
 class PublicoService:
-    def __init__(self, repository: ReportePublicoRepository, fotos: FotoRepository, catalogos: CatalogoRepository):
+    def __init__(self, repository: ReportePublicoRepository, catalogos: CatalogoRepository):
         self.repository = repository
-        self.fotos = fotos
         self.catalogos = catalogos
 
     def catalogos_publicos(self) -> CatalogosPublicos:
@@ -45,19 +39,10 @@ class PublicoService:
             reportes=[self._publico(f) for f in filas],
         )
 
-    def detalle(self, codigo: str) -> ReportePublicoDetalle:
-        fila = self.repository.obtener_por_codigo(codigo.strip())
-        if fila is None:
-            # No existe o aún no es público (RECIBIDO o RECHAZADO): mismo 404.
-            raise NoEncontrado(MENSAJE_NO_PUBLICO)
-        fotos = [FotoService.url_publica(f["ruta_relativa"]) for f in self.fotos.listar_por_reporte(fila["id_reporte"])]
-        return ReportePublicoDetalle(**self._publico(fila).model_dump(), descripcion=fila["descripcion"], fotos=fotos)
-
     @staticmethod
     def _publico(fila: dict) -> ReportePublico:
-        """Solo campos públicos: el id interno se usa para las fotos y nunca sale."""
+        """Solo campos públicos: sin código, datos del ciudadano ni coordenadas."""
         return ReportePublico(
-            codigo=fila["codigo"],
             categoria=NombreCatalogo(nombre=fila["categoria_nombre"]),
             distrito=NombreCatalogo(nombre=fila["distrito_nombre"]),
             referencia=fila["referencia"],

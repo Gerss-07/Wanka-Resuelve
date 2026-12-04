@@ -26,18 +26,14 @@ class NombreCatalogo(BaseModel):
 
 
 class ReportePublico(BaseModel):
-    codigo: str
+    """Sin código, datos del ciudadano, coordenadas ni historial (sección 7)."""
+
     categoria: NombreCatalogo
     distrito: NombreCatalogo
     referencia: str
     estado: EstadoPublico
     fecha_creacion: datetime
     foto_url: str | None
-
-
-class ReportePublicoDetalle(ReportePublico):
-    descripcion: str
-    fotos: list[str]
 
 
 class TotalesPorEstado(BaseModel):

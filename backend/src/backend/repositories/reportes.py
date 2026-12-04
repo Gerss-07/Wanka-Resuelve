@@ -139,10 +139,10 @@ class ReporteRepository:
             cursor.close()
 
 
-# --- Consulta pública (F7): solo columnas sin datos personales ni coordenadas. ---
+# --- Consulta pública (F7): sin código, datos personales ni coordenadas. ---
 _SELECT_PUBLICO = """
-    SELECT r.id_reporte, r.codigo, c.nombre AS categoria_nombre, d.nombre AS distrito_nombre,
-           r.referencia, r.descripcion, r.estado, r.fecha_creacion,
+    SELECT c.nombre AS categoria_nombre, d.nombre AS distrito_nombre,
+           r.referencia, r.estado, r.fecha_creacion,
            (SELECT f.ruta_relativa FROM foto_reporte f
              WHERE f.id_reporte = r.id_reporte ORDER BY f.orden LIMIT 1) AS foto_ruta
     FROM reporte r
@@ -205,13 +205,5 @@ class ReportePublicoRepository:
                 tuple(params),
             )
             return int(cursor.fetchone()["total"])
-        finally:
-            cursor.close()
-
-    def obtener_por_codigo(self, codigo: str) -> dict | None:
-        cursor = self.connection.cursor(dictionary=True)
-        try:
-            cursor.execute(_SELECT_PUBLICO + " AND r.codigo = %s", (codigo,))
-            return cursor.fetchone()
         finally:
             cursor.close()

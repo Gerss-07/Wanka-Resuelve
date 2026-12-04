@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query
 from backend.core.dependencies import PublicoServiceDep
 from backend.schemas.publico import (
     LIMITE_RESUMEN_MAXIMO, LIMITE_RESUMEN_POR_DEFECTO, CatalogosPublicos, FiltrosPublicos, PaginaPublica,
-    ReportePublicoDetalle, ResumenPublico,
+    ResumenPublico,
 )
 
 
@@ -30,8 +30,3 @@ def catalogos(service: PublicoServiceDep):
 @router.get("/reportes", response_model=PaginaPublica)
 def listar(service: PublicoServiceDep, filtros: Annotated[FiltrosPublicos, Query()]):
     return service.listar(filtros)
-
-
-@router.get("/reportes/{codigo}", response_model=ReportePublicoDetalle)
-def detalle(codigo: str, service: PublicoServiceDep):
-    return service.detalle(codigo)
