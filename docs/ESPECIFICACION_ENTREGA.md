@@ -304,17 +304,15 @@ La base es `http://localhost:8000`. El backend y el frontend se implementan cont
 | --- | --- | --- | --- |
 | GET | `/publico/resumen` | `?limite=` (1–12, por defecto 6) | `200` `{totales: {RECIBIDO, ASIGNADO, EN_ATENCION, CERRADO, RECHAZADO}, recientes: [ReportePublico]}` |
 
-`ReportePublico` = `{codigo, categoria: {nombre}, distrito: {nombre}, referencia, estado, fecha_creacion, foto_url}`. Solo incluye reportes ya revisados por el operador (`ASIGNADO`, `EN_ATENCION` o `CERRADO`), del más reciente al más antiguo según `fecha_actualizacion`; `foto_url` es la primera foto o `null`. **Nunca** incluye nombre, correo, id del ciudadano, coordenadas ni historial. Los `totales` son conteos agregados de todos los reportes.
+`ReportePublico` = `{categoria: {nombre}, distrito: {nombre}, referencia, estado, fecha_creacion, foto_url}`. Solo incluye reportes ya revisados por el operador (`ASIGNADO`, `EN_ATENCION` o `CERRADO`), del más reciente al más antiguo según `fecha_actualizacion`; `foto_url` es la primera foto o `null`. **Nunca** incluye nombre, correo, id del ciudadano, coordenadas ni historial. Los `totales` son conteos agregados de todos los reportes.
 
-Consulta pública completa (RF-01), con las mismas reglas de privacidad:
+Consulta pública de la lista (RF-01), con las mismas reglas de privacidad. **El código del reporte no se muestra al público.**
 
 | Método | Ruta | Entrada | Respuesta OK | Errores |
 | --- | --- | --- | --- | --- |
 | GET | `/publico/reportes` | `?estado=&id_categoria=&id_distrito=&pagina=&por_pagina=` (`por_pagina` 1–24, por defecto 12; `estado` solo `ASIGNADO`, `EN_ATENCION` o `CERRADO`) | `200` `{total, pagina, por_pagina, reportes: [ReportePublico]}` | `422` |
-| GET | `/publico/catalogos` | — | `200` `{categorias: [{id_categoria, nombre}], distritos: [{id_distrito, nombre}]}` (para los filtros públicos) | — |
-| GET | `/publico/reportes/{codigo}` | — | `200` `ReportePublicoDetalle` = `ReportePublico` + `descripcion` + `fotos: [url]` | `404` si no existe o no es público |
 
-Frontend: `/reportes-publicos` (lista con filtros y paginación) y `/reportes-publicos/:codigo` (detalle), sin guards, enlazados desde el header y la portada.
+Un reporte aparece en la portada y en `/reportes-publicos` desde que el operador lo **asigna**; los `RECIBIDO` y `RECHAZADO` nunca se publican. No existe detalle público por código. La búsqueda por código es solo para el operador, en su bandeja.
 
 El operador ve el detalle con el mismo `GET /reportes/{id}`.
 
