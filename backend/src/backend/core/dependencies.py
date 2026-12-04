@@ -13,7 +13,7 @@ from backend.repositories.asignaciones import AsignacionRepository
 from backend.repositories.catalogos import CatalogoRepository
 from backend.repositories.fotos import FotoRepository
 from backend.repositories.historial import HistorialRepository
-from backend.repositories.reportes import ReporteRepository
+from backend.repositories.reportes import ReportePublicoRepository, ReporteRepository
 from backend.repositories.usuarios import UsuarioRepository
 from backend.schemas.auth import Usuario
 from backend.services.auth import AuthService
@@ -22,6 +22,7 @@ from backend.services.exceptions import NoAutorizado, SinPermiso
 from backend.services.fotos import FotoService
 from backend.services.health import HealthService
 from backend.services.operador import OperadorService
+from backend.services.publico import PublicoService
 from backend.services.reportes import ReporteService
 from backend.services.usuarios import UsuarioService
 
@@ -48,6 +49,13 @@ def get_auth_service(connection: DbDep) -> AuthService:
 
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+
+
+def get_publico_service(connection: DbDep) -> PublicoService:
+    return PublicoService(ReportePublicoRepository(connection), CatalogoRepository(connection))
+
+
+PublicoServiceDep = Annotated[PublicoService, Depends(get_publico_service)]
 
 
 _bearer = HTTPBearer(auto_error=False, description="Token JWT obtenido en POST /auth/login")

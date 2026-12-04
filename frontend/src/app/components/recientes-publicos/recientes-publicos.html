@@ -1,0 +1,30 @@
+<section class="section recientes" id="reportes-recientes" aria-labelledby="recientes-titulo">
+  <div class="container">
+    <div class="recientes-cabecera">
+      <div>
+        <span class="overline">TRANSPARENCIA</span>
+        <h2 id="recientes-titulo">Reportes recientes de la ciudad</h2>
+        <p>Incidencias ya revisadas por el operador. No se muestran datos personales ni ubicaciones exactas.</p>
+      </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-3 g-3 cifras">
+      <div class="col"><div class="cifra estado-recibido"><svg lucideInbox aria-hidden="true" [size]="22"></svg><div><strong>{{ cifras().recibidos }}</strong><span>Recibidos</span></div></div></div>
+      <div class="col"><div class="cifra estado-en-atencion"><svg lucideWrench aria-hidden="true" [size]="22"></svg><div><strong>{{ cifras().enAtencion }}</strong><span>En atención</span></div></div></div>
+      <div class="col"><div class="cifra estado-cerrado"><svg lucideCircleCheck aria-hidden="true" [size]="22"></svg><div><strong>{{ cifras().solucionados }}</strong><span>Solucionados</span></div></div></div>
+    </div>
+
+    @if (cargando()) {
+      <p class="estado-carga" role="status">Cargando reportes recientes…</p>
+    } @else if (error()) {
+      <div class="estado-vacio"><p role="alert">No pudimos cargar los reportes recientes. {{ error() }}</p><button type="button" class="boton-secundario" (click)="cargar()">Volver a intentar</button></div>
+    } @else if (!resumen()?.recientes?.length) {
+      <div class="estado-vacio"><p>Todavía no hay reportes públicos. Aparecerán cuando el operador los revise.</p></div>
+    } @else {
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        @for (r of resumen()!.recientes; track $index) { <div class="col"><app-tarjeta-publica [reporte]="r" /></div> }
+      </div>
+    }
+    <div class="ver-todos"><a class="boton-principal" routerLink="/reportes-publicos">Ver todos los reportes <svg lucideArrowRight aria-hidden="true" [size]="18"></svg></a></div>
+  </div>
+</section>

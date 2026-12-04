@@ -137,3 +137,73 @@ class ReporteRepository:
             return cursor.rowcount
         finally:
             cursor.close()
+
+
+# --- Consulta pública (F7): sin código, datos personales ni coordenadas. ---
+_SELECT_PUBLICO = """
+    SELECT c.nombre AS categoria_nombre, d.nombre AS distrito_nombre,
+           r.referencia, r.estado, r.fecha_creacion,
+           (SELECT f.ruta_relativa FROM foto_reporte f
+             WHERE f.id_reporte = r.id_reporte ORDER BY f.orden LIMIT 1) AS foto_ruta
+    FROM reporte r
+    JOIN categoria c ON c.id_categoria = r.id_categoria
+    JOIN distrito d ON d.id_distrito = r.id_distrito
+    WHERE r.estado IN ('ASIGNADO', 'EN_ATENCION', 'CERRADO')
+"""
+
+
+class ReportePublicoRepository:
+    """Lecturas para la consulta pública; los filtros usan cláusulas fijas y valores con %s."""
+
+    def __init__(self, connection: MySQLConnection):
+        self.connection = connection
+
+    @staticmethod
+    def _filtros(estado: str | None, id_categoria: int | None, id_distrito: int | None):
+        clausulas: list[str] = []
+        params: list = []
+        if estado is not None:
+            clausulas.append("r.estado = %s")
+            params.append(estado)
+        if id_categoria is not None:
+            clausulas.append("r.id_categoria = %s")
+            params.append(id_categoria)
+        if id_distrito is not None:
+            clausulas.append("r.id_distrito = %s")
+            params.append(id_distrito)
+        return "".join(" AND " + c for c in clausulas), params
+
+    def contar_por_estado(self) -> dict[str, int]:
+        cursor = self.connection.cursor(dictionary=True)
+        try:
+            cursor.execute("SELECT estado, COUNT(*) AS cantidad FROM reporte GROUP BY estado")
+            return {fila["estado"]: int(fila["cantidad"]) for fila in cursor.fetchall()}
+        finally:
+            cursor.close()
+
+    def listar(self, estado: str | None, id_categoria: int | None, id_distrito: int | None,
+               limite: int, desplazamiento: int = 0) -> list[dict]:
+        extra, params = self._filtros(estado, id_categoria, id_distrito)
+        cursor = self.connection.cursor(dictionary=True)
+        try:
+            cursor.execute(
+                _SELECT_PUBLICO + extra
+                + " ORDER BY r.fecha_actualizacion DESC, r.id_reporte DESC LIMIT %s OFFSET %s",
+                (*params, limite, desplazamiento),
+            )
+            return cursor.fetchall()
+        finally:
+            cursor.close()
+
+    def contar(self, estado: str | None, id_categoria: int | None, id_distrito: int | None) -> int:
+        extra, params = self._filtros(estado, id_categoria, id_distrito)
+        cursor = self.connection.cursor(dictionary=True)
+        try:
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM reporte r "
+                "WHERE r.estado IN ('ASIGNADO', 'EN_ATENCION', 'CERRADO')" + extra,
+                tuple(params),
+            )
+            return int(cursor.fetchone()["total"])
+        finally:
+            cursor.close()

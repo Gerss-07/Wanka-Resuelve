@@ -6,6 +6,8 @@
   </div>
 </header>
 
+@if (general(); as todos) { <app-dashboard-operador [reportes]="todos" /> }
+
 <form class="f3-panel f3-form f3-filtros" (submit)="filtrar($event)" novalidate aria-label="Filtros de la bandeja">
   <div class="f3-form-grid">
     <div>
@@ -46,13 +48,13 @@
     </div>
   </div>
   <div class="f3-actions">
-    <button class="f3-button" type="submit" [disabled]="formulario().invalid() || cargando()">Filtrar</button>
-    <button class="f3-secondary" type="button" (click)="limpiar()" [disabled]="cargando()">Limpiar</button>
+    <button class="f3-button" type="submit" [disabled]="formulario().invalid() || cargando()"><svg lucideSearch aria-hidden="true" [size]="16"></svg> Filtrar</button>
+    <button class="f3-secondary" type="button" (click)="limpiar()" [disabled]="cargando()"><svg lucideRotateCcw aria-hidden="true" [size]="16"></svg> Limpiar</button>
   </div>
 </form>
 
 @if (cargando()) {
-  <div class="f3-panel"><p role="status">Cargando reportes…</p></div>
+  <div class="f3-panel"><p class="f3-cargando" role="status">Cargando reportes…</p></div>
 } @else if (error()) {
   <section class="f3-panel">
     <h2>No pudimos cargar la bandeja</h2><p role="alert">{{ error() }}</p>
@@ -63,17 +65,28 @@
     <div class="f3-listado-header">
       <div>
         <h2 id="titulo-bandeja">Reportes</h2>
-        <p>{{ reportes().length }} reportes encontrados</p>
+        <p>{{ visibles().length }} reportes encontrados</p>
       </div>
+      <app-buscador-codigo [(termino)]="busqueda" etiqueta="Buscar reporte por código" />
     </div>
-    @if (!reportes().length) {
-      <p>No hay reportes que coincidan con los filtros.</p>
+    @if (busqueda() && !visibles().length) {
+      <div class="f3-vacio">
+        <svg lucideSearch aria-hidden="true" [size]="40"></svg>
+        <p>No se encontró el código «{{ busqueda() }}» entre los reportes cargados.</p>
+        <button class="f3-secondary" type="button" (click)="busqueda.set('')"><svg lucideRotateCcw aria-hidden="true" [size]="16"></svg> Limpiar búsqueda</button>
+      </div>
+    } @else if (!reportes().length) {
+      <div class="f3-vacio">
+        <svg lucideSearch aria-hidden="true" [size]="40"></svg>
+        <p>No hay reportes con estos filtros.</p>
+        <button class="f3-secondary" type="button" (click)="limpiar()"><svg lucideRotateCcw aria-hidden="true" [size]="16"></svg> Limpiar filtros</button>
+      </div>
     } @else {
       <div class="f3-table-wrap">
         <table aria-labelledby="titulo-bandeja">
           <thead><tr><th scope="col">Código</th><th scope="col">Ciudadano</th><th scope="col">Categoría</th><th scope="col">Distrito</th><th scope="col">Estado</th><th scope="col">Prioridad</th><th scope="col">Fecha</th><th scope="col">Acciones</th></tr></thead>
           <tbody>
-            @for (r of reportes(); track r.id) {
+            @for (r of visibles(); track r.id) {
               <tr>
                 <td><strong>{{ r.codigo }}</strong></td>
                 <td><span class="f3-mobile-label" aria-hidden="true">Ciudadano</span>{{ r.ciudadano }}</td>
@@ -82,7 +95,7 @@
                 <td><span class="f3-mobile-label" aria-hidden="true">Estado</span><app-estado-badge [estado]="r.estado" /></td>
                 <td><span class="f3-mobile-label" aria-hidden="true">Prioridad</span>{{ r.prioridad ?? '—' }}</td>
                 <td><span class="f3-mobile-label" aria-hidden="true">Fecha</span>{{ r.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</td>
-                <td><div class="f3-actions"><a [routerLink]="['/operador/reportes', r.id]" [attr.aria-label]="'Revisar ' + r.codigo">Revisar</a></div></td>
+                <td><div class="f3-actions"><a [routerLink]="['/operador/reportes', r.id]" [attr.aria-label]="'Revisar ' + r.codigo"><svg lucideArrowRight aria-hidden="true" [size]="16"></svg> Revisar</a></div></td>
               </tr>
             }
           </tbody>

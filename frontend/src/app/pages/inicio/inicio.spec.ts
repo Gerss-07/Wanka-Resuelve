@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -5,7 +7,7 @@ import { routes } from '../../app.routes';
 import { Inicio } from './inicio';
 
 describe('Inicio', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] }));
   it('muestra el aviso, las categorías y el logo oficial', async () => {
     await TestBed.configureTestingModule({ imports: [Inicio] }).compileComponents();
     const fixture = TestBed.createComponent(Inicio);
@@ -20,7 +22,7 @@ describe('Inicio', () => {
   });
 
   it('abre la pantalla de login desde el encabezado y enlaza con el registro', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)] });
     const harness = await RouterTestingHarness.create('/');
     harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.login-button')!.click();
     await harness.fixture.whenStable();
@@ -67,7 +69,7 @@ describe('Inicio', () => {
   });
 
   it('abre registro desde el encabezado y envía al login las acciones de reporte sin sesión', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)] });
     const router = TestBed.inject(Router);
     const harness = await RouterTestingHarness.create('/');
     harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.register-button')!.click();

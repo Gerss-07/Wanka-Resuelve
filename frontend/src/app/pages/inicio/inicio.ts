@@ -4,10 +4,11 @@ import { LucideArrowRight, LucideMapPin, LucideLeaf, LucideTrafficCone, LucideTr
 import { Header } from '../../components/header/header';
 import { Footer } from '../../components/footer/footer';
 import { noticias } from './noticias';
+import { RecientesPublicos } from '../../components/recientes-publicos/recientes-publicos';
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, Header, Footer, LucideArrowRight, LucideMapPin, LucideLeaf, LucideTrafficCone, LucideTrash2, LucideDroplets, LucideFootprints],
+  imports: [RouterLink, Header, Footer, RecientesPublicos, LucideArrowRight, LucideMapPin, LucideLeaf, LucideTrafficCone, LucideTrash2, LucideDroplets, LucideFootprints],
   templateUrl: './inicio.html',
   styleUrls: ['./inicio.css', './inicio-secciones.css', './inicio-diseno.css'],
 })

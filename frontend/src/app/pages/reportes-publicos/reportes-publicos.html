@@ -1,0 +1,66 @@
+<app-header />
+<main class="publico">
+  <div class="container">
+    <header class="publico-cabecera">
+      <span class="overline">CONSULTA PÚBLICA</span>
+      <h1>Reportes públicos</h1>
+      <p>Incidencias de Huancayo, El Tambo y Chilca ya revisadas por el operador. No se muestran datos personales ni ubicaciones exactas.</p>
+    </header>
+
+    <form class="filtros" (submit)="filtrar($event)" novalidate aria-label="Filtros de reportes públicos">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-sm-6 col-lg-3">
+          <label for="f-estado">Estado</label>
+          <select id="f-estado" [formField]="formulario.estado">
+            <option value="">Todos</option>
+            @for (e of estados; track e.valor) { <option [value]="e.valor">{{ e.nombre }}</option> }
+          </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+          <label for="f-categoria">Categoría</label>
+          <select id="f-categoria" [formField]="formulario.id_categoria">
+            <option value="">Todas</option>
+            @for (c of categorias(); track c.id) { <option [value]="c.id">{{ c.nombre }}</option> }
+          </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+          <label for="f-distrito">Distrito</label>
+          <select id="f-distrito" [formField]="formulario.id_distrito">
+            <option value="">Todos</option>
+            @for (d of distritos(); track d.id) { <option [value]="d.id">{{ d.nombre }}</option> }
+          </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 acciones">
+          <button class="principal" type="submit" [disabled]="formulario().invalid() || cargando()"><svg lucideSearch aria-hidden="true" [size]="16"></svg> Filtrar</button>
+          <button class="secundario" type="button" (click)="limpiar()" [disabled]="cargando()"><svg lucideRotateCcw aria-hidden="true" [size]="16"></svg> Limpiar</button>
+        </div>
+      </div>
+    </form>
+
+    @if (cargando()) {
+      <p class="estado-carga" role="status">Cargando reportes…</p>
+    } @else if (error()) {
+      <div class="estado-vacio"><p role="alert">No pudimos cargar los reportes. {{ error() }}</p><button class="secundario" type="button" (click)="ir(1)">Volver a intentar</button></div>
+    } @else if (pagina(); as p) {
+      <p class="conteo">{{ p.total }} reportes públicos</p>
+      @if (!p.reportes.length) {
+        <div class="estado-vacio">
+          <p>No hay reportes públicos con estos filtros.</p>
+          @if (hayFiltros()) { <button class="secundario" type="button" (click)="limpiar()"><svg lucideRotateCcw aria-hidden="true" [size]="16"></svg> Limpiar filtros</button> }
+        </div>
+      } @else {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+          @for (r of p.reportes; track $index) { <div class="col"><app-tarjeta-publica [reporte]="r" /></div> }
+        </div>
+        @if (totalPaginas() > 1) {
+          <nav class="paginacion" aria-label="Paginación">
+            <button class="secundario" type="button" (click)="ir(p.pagina - 1)" [disabled]="p.pagina <= 1"><svg lucideChevronLeft aria-hidden="true" [size]="16"></svg> Anterior</button>
+            <span aria-live="polite">Página {{ p.pagina }} de {{ totalPaginas() }}</span>
+            <button class="secundario" type="button" (click)="ir(p.pagina + 1)" [disabled]="p.pagina >= totalPaginas()">Siguiente <svg lucideChevronRight aria-hidden="true" [size]="16"></svg></button>
+          </nav>
+        }
+      }
+    }
+  </div>
+</main>
+<app-footer />

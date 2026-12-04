@@ -1,0 +1,11 @@
+<form class="buscador" role="search" (submit)="$event.preventDefault()" novalidate>
+  <label class="visually-hidden" for="buscar-codigo">{{ etiqueta() }}</label>
+  <svg lucideSearch class="lupa" aria-hidden="true" [size]="16"></svg>
+  <input id="buscar-codigo" type="search" [formField]="formulario.codigo" placeholder="WR-2026-000005, 000005 o 5" autocomplete="off">
+  @if (termino()) {
+    <button type="button" class="limpiar" (click)="limpiar()" aria-label="Limpiar la búsqueda"><svg lucideX aria-hidden="true" [size]="14"></svg></button>
+  }
+  @if (formulario.codigo().invalid() && formulario.codigo().touched()) {
+    @for (e of formulario.codigo().errors(); track $index) { <small class="error">{{ e.message }}</small> }
+  }
+</form>

@@ -298,6 +298,22 @@ La base es `http://localhost:8000`. El backend y el frontend se implementan cont
 | POST | `/operador/reportes/{id}/iniciar-atencion` | `{comentario}` (opcional) | `200` `ReporteDetalle` | `404`, `409` |
 | POST | `/operador/reportes/{id}/cerrar` | `{comentario_solucion}` | `200` `ReporteDetalle` | `404`, `409`, `422` |
 
+**Público (F7, sin sesión)**
+
+| Método | Ruta | Entrada | Respuesta OK |
+| --- | --- | --- | --- |
+| GET | `/publico/resumen` | `?limite=` (1–12, por defecto 6) | `200` `{totales: {RECIBIDO, ASIGNADO, EN_ATENCION, CERRADO, RECHAZADO}, recientes: [ReportePublico]}` |
+
+`ReportePublico` = `{categoria: {nombre}, distrito: {nombre}, referencia, estado, fecha_creacion, foto_url}`. Solo incluye reportes ya revisados por el operador (`ASIGNADO`, `EN_ATENCION` o `CERRADO`), del más reciente al más antiguo según `fecha_actualizacion`; `foto_url` es la primera foto o `null`. **Nunca** incluye nombre, correo, id del ciudadano, coordenadas ni historial. Los `totales` son conteos agregados de todos los reportes.
+
+Consulta pública de la lista (RF-01), con las mismas reglas de privacidad. **El código del reporte no se muestra al público.**
+
+| Método | Ruta | Entrada | Respuesta OK | Errores |
+| --- | --- | --- | --- | --- |
+| GET | `/publico/reportes` | `?estado=&id_categoria=&id_distrito=&pagina=&por_pagina=` (`por_pagina` 1–24, por defecto 12; `estado` solo `ASIGNADO`, `EN_ATENCION` o `CERRADO`) | `200` `{total, pagina, por_pagina, reportes: [ReportePublico]}` | `422` |
+
+Un reporte aparece en la portada y en `/reportes-publicos` desde que el operador lo **asigna**; los `RECIBIDO` y `RECHAZADO` nunca se publican. No existe detalle público por código. La búsqueda por código es solo para el operador, en su bandeja.
+
 El operador ve el detalle con el mismo `GET /reportes/{id}`.
 
 En FastAPI, `GET /reportes/mis-reportes` se declara **antes** que `GET /reportes/{id}`. Si no, «mis-reportes» se interpreta como un id y la ruta responde `422`.
@@ -381,7 +397,7 @@ Cada cambio de estado usa `UPDATE reporte SET … WHERE id_reporte = %s AND esta
 
 ## 9. Frontend: rutas y pantallas
 
-Son ocho pantallas en Angular 22 con componentes *standalone* y SCSS responsive. El flujo es **componente → servicio → API REST**: los componentes nunca llaman a `HttpClient` directamente.
+Son ocho pantallas en Angular 22 con componentes *standalone* y CSS responsive con Bootstrap. El flujo es **componente → servicio → API REST**: los componentes nunca llaman a `HttpClient` directamente.
 
 | Ruta | Pantalla | Rol | Contenido |
 | --- | --- | --- | --- |
@@ -394,8 +410,11 @@ Son ocho pantallas en Angular 22 con componentes *standalone* y SCSS responsive.
 | `/operador/reportes` | Bandeja | Operador | Filtros de estado, categoría, distrito y rango de fechas. Tabla con código, ciudadano, categoría, distrito, estado, prioridad y fecha |
 | `/operador/reportes/:id` | Revisión | Operador | Detalle completo y un panel de acciones según el estado (tabla siguiente) |
 
-- `/` redirige según el rol: ciudadano a `/ciudadano/reportes`, operador a `/operador/reportes`, sin sesión a `/login`.
+- `/` es la **página de inicio pública** (componente `pages/inicio`, con *header* y *footer*). Sus botones «Reportar incidencia» llevan a `/login?destino=/ciudadano/reportes/nuevo`.
+- Después del login, si hay `destino` y el rol puede entrar ahí, se va a `destino`; si no, se redirige según el rol: ciudadano a `/ciudadano/reportes` y operador a `/operador/reportes`.
+- Las rutas privadas sin sesión redirigen a `/login?destino=<ruta pedida>`.
 - Una ruta desconocida redirige a `/`.
+- **Estilos:** CSS con Bootstrap 5, igual que el ejemplo del profesor. No se usan archivos `.scss` ni Angular Material.
 
 **Panel de acciones del operador**
 

@@ -1,5 +1,5 @@
 <a class="f3-back" routerLink="/ciudadano/reportes">← Mis reportes</a>
-@if (cargando()) { <p role="status">Cargando reporte…</p> }
+@if (cargando()) { <p class="f3-cargando" role="status">Cargando reporte…</p> }
 @else if (error()) { <p role="alert">{{ error() }}</p><button class="f3-secondary" (click)="cargar()">Volver a intentar</button> }
 @else if (reporte(); as r) {
   <div class="f3-heading"><div><p class="f3-eyebrow">DETALLE DEL REPORTE</p><h1>{{ r.codigo }}</h1><app-estado-badge [estado]="r.estado" /></div>@if (r.estado === 'RECIBIDO') { <a class="f3-secondary" [routerLink]="['/ciudadano/reportes', r.id, 'editar']">Editar reporte</a> }</div>
